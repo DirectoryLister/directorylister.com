@@ -1,18 +1,67 @@
-@import url("https://fonts.googleapis.com/css?family=Merriweather:300,400&display=swap");
-
 @import "tailwindcss";
 
-@import "../../node_modules/@fortawesome/fontawesome-free/css/all.min.css";
 @import "../../node_modules/beerslider/dist/BeerSlider.css";
 
 @plugin "@tailwindcss/typography";
+
+@font-face {
+    font-family: "Merriweather";
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url("/fonts/Merriweather.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Merriweather";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/Merriweather.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Code Pro";
+    src: url("/fonts/SourceCodePro.woff2") format("woff2");
+}
 
 @theme {
     --color-bluesky: #0886FE;
     --color-github: #171515;
 
+    --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --font-serif: Merriweather, serif;
     --font-mono: Source Code Pro, mono;
+}
+
+.icon-xl {
+    display: block;
+    width: 1.875em;
+    height: 1.5em;
+    overflow: visible;
+}
+
+.icon-lg {
+    display: inline-block;
+    width: 1.5625em;
+    height: 1.25em;
+    vertical-align: -0.27em;
+    overflow: visible;
+}
+
+.icon-fw {
+    display: inline-block;
+    width: 1.25em;
+    height: 1em;
+    vertical-align: -0.125em;
+    overflow: visible;
+}
+
+.icon-4xl {
+    display: inline-block;
+    width: 1.25em;
+    height: 1em;
+    overflow: visible;
 }
 
 .beer-reveal[data-beer-label]::after,

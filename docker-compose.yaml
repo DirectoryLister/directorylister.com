@@ -1,61 +1,28 @@
 services:
+
   app:
-    container_name: directorylister-app
-    build: .
+    build:
+      context: .
+      target: dev
     image: phlak/directorylister-site:dev
-    depends_on: [mysql, redis]
+    extra_hosts:
+      - host.docker.internal:host-gateway
     ports:
       - ${APP_PORT:-80}:80
-    extra_hosts:
-      - directorylister.local:127.0.0.1
-      - host.docker.internal:host-gateway
-    user: ${HOST_USER_ID:-0}:${HOST_GROUP_ID:-0}
     volumes:
       - ./:/var/www/html
-      - ./.docker/php/config/php.ini:/usr/local/etc/php/php.ini
-      - ./.docker/apache2/config/000-default.conf:/etc/apache2/sites-available/000-default.conf
-
-  mysql:
-    container_name: directorylister-mysql
-    image: mysql:8.0
-    ports:
-      - ${DB_PORT:-3306}:3306
-    environment:
-      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
-      MYSQL_DATABASE: app
-      MYSQL_USER: laravel
-      MYSQL_PASSWORD: secret
-    volumes:
-      - mysql-data:/var/lib/mysql
-
-  redis:
-    container_name: directorylister-redis
-    image: redis:6.0
-    ports:
-      - ${REDIS_PORT:-6379}:6379
+      - ./.docker/php/config/php.dev.ini:/usr/local/etc/php/php.ini
+      - ./.docker/apache2/config/000-default.dev.conf:/etc/apache2/sites-available/000-default.conf
+    user: ${HOST_USER_ID:-1000}:${HOST_GROUP_ID:-1000}
 
   npm:
-    container_name: directorylister-npm
+    build:
+      context: .
+      target: dev
     image: phlak/directorylister-site:dev
-    volumes:
-      - ./:/var/www/html
-    ports:
-      - ${VITE_PORT:-5173}:5173
-    user: ${HOST_USER_ID:-0}:${HOST_GROUP_ID:-0}
     command: npm run dev
-
-  artisan:
-    container_name: directorylister-artisan
-    image: phlak/directorylister-site:dev
-    entrypoint: php artisan
-    depends_on: [mysql, redis]
-    profiles: [artisan]
+    ports:
+      - ${NPM_PORT:-5173}:5173
     volumes:
       - ./:/var/www/html
-      - ./.docker/php/config/php.ini:/usr/local/etc/php/php.ini
-      - ./.docker/apache2/config/000-default.conf:/etc/apache2/sites-available/000-default.conf
-    user: ${HOST_USER_ID:-0}:${HOST_GROUP_ID:-0}
-
-volumes:
-  mysql-data:
-    driver: local
+    user: ${HOST_USER_ID:-1000}:${HOST_GROUP_ID:-1000}

@@ -1,16 +1,19 @@
-dev development: # Build for development
-	@composer install --no-interaction
-	@npm install && npm run dev
+dev development: # Install and build application developemnt dependencies
+	@composer install --no-interaction --ignore-platform-reqs
+	@npm install --no-audit --no-fund
 
-prod production: # Build for production
+prod production: # Build application for production
 	@composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-	@npm install --no-save && npm run build
+	@npm install --no-audit --no-fund --no-save && npm run build && npm prune --production
 
 update upgrade: # Update application dependencies
 	@composer update && npm update && npm install && npm audit fix
 
-test: #: Run coding standards/static analysis checks and tests
-	@php-cs-fixer fix --diff --dry-run && phpstan analyze && phpunit --coverage-text
+coverage: # Generate an HTML coverage report
+	@phpunit --coverage-html .coverage
 
-tunnel: # Expose the application over a secure tunnel
-	@ngrok http -host-header=rewrite http://directorylister.local:80
+clear-build: # Clear the compiled build assets
+	@rm --recursive --force --verbose public/build/*
+
+clear-cache: # Clear the application cache
+	@rm --recursive --force --verbose cache/app/* cache/views/* cache/*.php

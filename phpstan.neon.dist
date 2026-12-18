@@ -1,14 +1,33 @@
 parameters:
   level: max
-  paths: [app, config, database, routes, tests]
+  paths: [app, config, tests]
 
   tmpDir: .cache/phpstan
 
   checkFunctionNameCase: true
-  checkModelProperties: true
+  treatPhpDocTypesAsCertain: false
 
-  reportUnmatchedIgnoredErrors: false
+  exceptions:
+    implicitThrows: false
+
+    check:
+      missingCheckedExceptionInThrows: true
+      tooWideThrowType: true
+
+    uncheckedExceptionClasses:
+      - DI\DependencyException
+      - DI\NotFoundException
+      - InvalidArgumentException
+      - Invoker\Exception\InvocationException
+      - JsonException
+      - League\CommonMark\Exception\AlreadyInitializedException
+      - League\CommonMark\Exception\CommonMarkException
+      - PHPUnit\Framework\MockObject\Exception
+      - Symfony\Component\Cache\Exception\CacheException
+      - Psr\Cache\InvalidArgumentException
+      - RuntimeException
+      - Twig\Error\Error
 
 includes:
-  - ./vendor/larastan/larastan/extension.neon
+  - vendor/zorac/phpstan-php-di/extension.neon
   - phpstan-baseline.neon

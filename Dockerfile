@@ -1,29 +1,69 @@
-FROM php:8.5-apache
+# --------- BASE ----------
+
+FROM php:8.5-apache AS base
 LABEL maintainer="Chris Kankiewicz <Chris@Kankiewicz.com>"
 
+EXPOSE 80
+RUN a2enmod rewrite
+
+ENV HOME="/tmp"
+ENV COMPOSER_HOME="${HOME}/.config/composer"
+ENV XDG_CONFIG_HOME="${HOME}/.config"
+
 COPY --from=composer:2.9 /usr/bin/composer /usr/bin/composer
-COPY --from=node:26.1 /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:26.1 /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node:25.8 /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:25.8 /usr/local/lib/node_modules /usr/local/lib/node_modules
 
 RUN ln --symbolic ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 RUN ln --symbolic ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-ENV HOME="/home/app"
-ENV COMPOSER_HOME="${HOME}/.config/composer"
-ENV XDG_CONFIG_HOME="${HOME}/.config"
+COPY .docker/apache2/config/000-default.dev.conf /etc/apache2/sites-available/000-default.conf
+COPY .docker/php/config/php.dev.ini /usr/local/etc/php/php.ini
 
-RUN useradd --create-home --shell /bin/bash app
+RUN apt-get update && apt-get install --assume-yes --no-install-recommends \
+    git libmemcached-dev libssl-dev make zip zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN a2enmod rewrite
+RUN docker-php-ext-install pcntl
 
-RUN apt-get update && apt-get --assume-yes install libicu-dev libzip-dev \
-    mariadb-client sqlite3 tzdata && rm -rf /var/lib/apt/lists/*
+RUN pecl install apcu \
+    && pecl install memcached \
+    && pecl install redis
 
-RUN docker-php-ext-configure intl \
-    && docker-php-ext-install bcmath intl pdo_mysql zip \
-    && pecl install redis xdebug && docker-php-ext-enable redis xdebug
+RUN docker-php-ext-enable apcu memcached redis
 
-COPY ./.docker/php/config/php.ini /usr/local/etc/php/php.ini
-COPY ./.docker/apache2/config/000-default.conf /etc/apache2/sites-available/000-default.conf
+# --------- BUILD ----------
 
-USER app
+FROM base AS build
+
+# TODO: Delete dev files/caches (perhaps using .dockerignore)
+COPY ./ /var/www/html
+WORKDIR /var/www/html
+
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+RUN npm install --no-save && npm run build && npm prune --production
+
+RUN make production
+
+# --------- PROD ----------
+
+FROM base AS prod
+
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
+COPY --from=base /usr/local/lib/node_modules /usr/local/lib/node_modules
+
+COPY .docker/apache2/config/000-default.prod.conf /etc/apache2/sites-available/000-default.conf
+COPY .docker/php/config/php.prod.ini /usr/local/etc/php/php.ini
+
+COPY --from=build /var/www/html /var/www/html
+RUN chown --recursive www-data:www-data /var/www/html
+
+# --------- DEV ----------
+
+FROM prod AS dev
+
+COPY .docker/apache2/config/000-default.dev.conf /etc/apache2/sites-available/000-default.conf
+COPY .docker/php/config/php.dev.ini /usr/local/etc/php/php.ini
+
+RUN pecl install xdebug
+RUN docker-php-ext-enable xdebug
