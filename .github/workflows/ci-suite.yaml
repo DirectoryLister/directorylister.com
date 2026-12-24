@@ -147,7 +147,7 @@ jobs:
         id: extract-metadata
         uses: docker/metadata-action@v6
         with:
-          images: phlak/directorylister-site
+          images: directorylister/directorylister.com
           tags: |
             type=raw,value=latest
             type=semver,pattern={{major}}.{{minor}}.{{patch}}
