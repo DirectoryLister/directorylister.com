@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use DI\Container;
-use Webmozart\Assert\Assert;
 
 use function DI\env;
 use function DI\string;
@@ -75,12 +74,10 @@ return [
      * Default value: Connects to a server at localhost:11211
      */
     'memcached_config' => value(function (Memcached $memcached, Container $container): void {
-        $host = $container->get('memcached_host');
-        $port = $container->get('memcached_port');
-        Assert::string($host);
-        Assert::integer($port);
-
-        $memcached->addServer($host, $port);
+        $memcached->addServer(
+            (string) $container->get('memcached_host'),
+            (int) $container->get('memcached_port')
+        );
     }),
 
     /**
@@ -101,21 +98,19 @@ return [
      * The Redis configuration closure. This option is used when the
      * 'cache_driver' configuration option is set to 'redis'. The closure
      * receives a Redis object as it's only parameter. You can use this object
-     * to configure the Redis connection. At a minimum you must connect to one or
-     * more Redis servers via the 'connect()' or 'pconnect()' methods.
+     * to configure the Redis connection. At a minimum you must connect to one
+     * or more Redis servers via the 'connect()' or 'pconnect()' methods.
      *
      * Reference the phpredis documentation for Redis configuration options:
      * https://github.com/phpredis/phpredis#readme
      *
      * Default value: Connects to a server at localhost:6379
      */
-    'redis_config' => value(function (Redis $redis, Container $container): void {
-        $host = $container->get('redis_host');
-        $port = $container->get('redis_port');
-        Assert::string($host);
-        Assert::integer($port);
-
-        $redis->pconnect($host, $port);
+    'redis_config' => DI\value(function (Redis $redis, Container $container): void {
+        $redis->pconnect(
+            (string) $container->get('redis_host'),
+            (int) $container->get('redis_port')
+        );
     }),
 
 ];
