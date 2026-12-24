@@ -33,6 +33,9 @@ return [
     'assets_path' => string('{build_path}/assets'),
     'manifest_path' => string('{build_path}/manifest.json'),
 
+    // User customization file path
+    'customizations_file' => string('{base_path}/customizations.html'),
+
     // -------------------------------------------------------------------------
     // Application managers
     // -------------------------------------------------------------------------
@@ -61,6 +64,7 @@ return [
 
     'view_functions' => [
         Functions\Config::class,
+        Functions\Customizations::class,
         Functions\Markdown::class,
         Functions\Svg::class,
         Functions\Vite::class,
